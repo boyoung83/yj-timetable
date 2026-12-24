@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5EAEE0">
-<title>유정이 2학기 시간표</title>
+<title>유정이 시간표</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -219,8 +219,8 @@ footer{text-align:center; font-size:11px; color:#A9B9C8; margin-top:26px}
     <path d="M87 74 q13 13 8 25" stroke="#F49B33" stroke-width="9" fill="none" stroke-linecap="round"/>
     <path d="M45 86 l7 2 M95 86 l-7 2" stroke="#8A4B1F" stroke-width="3" stroke-linecap="round"/>
   </svg>
-  <h1>유정이 2학기 시간표 🎒</h1>
-  <div class="range">4학년 2학기 · 8/25(화) 개학 · 매주 반복</div>
+  <h1>유정이 시간표 🎒</h1>
+  <div class="range" id="headRange">4학년 2학기 · 매주 반복</div>
   <div class="todaypill" id="headToday"></div>
 </header>
 
@@ -262,7 +262,7 @@ footer{text-align:center; font-size:11px; color:#A9B9C8; margin-top:26px}
     <div class="note" id="weekNote"></div>
   </section>
 
-  <footer>우리집 앱 · 유정이 2학기 시간표</footer>
+  <footer>우리집 앱 · 유정이 시간표</footer>
 </main>
 
 <script>
@@ -332,15 +332,29 @@ const WEEK_SEM = [
 const SCHOOL_NOTE = '🏫 학교: 월·화·수·금 5교시(~1:30) / 목 6교시(~2:20)';
 const CARE_NOTE   = '🧡 돌봄: 월·수 6:00~7:00 / 금 6:00~8:00 / 화 5:30~7:30 / 목 5:30~7:00';
 
+// ---------- 겨울방학 시간표 ----------
+// 1/8(금) 종업식 다음 날부터. 학교만 빠지고 학원·저녁 돌봄은 학기 중 시간 그대로예요.
+// (방과후는 아래 TERMS 에서 아침 시간으로 붙고, 돌봄 없는 날은 OVERRIDE 에 있어요)
+const WIN_START = new Date(2027,0,9);
+const WEEK_WIN = WEEK_SEM.map(day => day.filter(e => e.n!=='학교'));
+
 // from(그날 포함)부터 다음 시간표가 시작될 때까지 적용.
 // 시간표가 또 바뀌면 {from, label, week, notes} 한 벌을 아래에 추가하면 돼요.
 const SCHEDULES = [
-  { from:new Date(2026,7,25), label:'2학기', week:WEEK_SEM, notes:[
+  { from:new Date(2026,7,25), label:'2학기', head:'4학년 2학기 · 매주 반복', week:WEEK_SEM, notes:[
       SCHOOL_NOTE,
       '🥋 태권도: 월·수·목 저녁 7:00~7:50',
       '📖 리드인: 월·화·금 2:30~3:30',
       '📘 수학: 수 2:30~3:30 / 화·목 3:30~4:30 · 🏊 수영: 화 7:30~9:10',
       CARE_NOTE ] },
+  { from:WIN_START, label:'겨울방학', head:'4학년 겨울방학 · 매주 반복', week:WEEK_WIN, notes:[
+      '🥋 태권도: 월·수·목 저녁 7:00~7:50 · 🔤 영어학원: 월·수·금 3:40~5:50',
+      '📖 리드인: 월·화·금 2:30~3:30 · 🎹 피아노: 화·목 4:30~5:30',
+      '📘 수학: 수 2:30~3:30 / 화·목 3:30~4:30 · 🏊 수영: 화 7:30~9:10',
+      CARE_NOTE ] },
+  // 새 학년 시간표가 나오면 여기 week 를 채우면 돼요.
+  { from:new Date(2027,2,1), label:'새 학년', head:'새 학년', week:[[],[],[],[],[]], notes:[
+      '📝 새 학년 시간표는 아직 없어요' ] },
 ];
 const scheduleFor = d => {
   let hit = null;
@@ -350,16 +364,31 @@ const scheduleFor = d => {
 
 // ---------- 기간 한정 반복 일정 (방과후학교 등) ----------
 // from~to 사이의 해당 요일에만 자동으로 붙어요. 기수가 끝나면 to 이후로는 안 나옵니다.
+// A=1부, B=2부. 겨울방학 중에는 1부 9:00~9:40 / 2부 9:50~10:30 (3부 10:40~11:20).
+const AFTER_DAYS = [
+  [ ev('창의과학B','after','13:40','14:20','방과후') ], // 월
+  [ ev('공예캘리A','after','13:40','14:20','방과후') ], // 화
+  [ ev('로봇과학A','after','13:40','14:20','방과후') ], // 수
+  [ ev('배드민턴B','after','14:30','15:10','방과후') ], // 목
+  [ ev('한자B','after','13:40','14:20','방과후') ],     // 금
+];
+const AFTER_WIN_DAYS = [
+  [ ev('창의과학B','after','9:50','10:30','방과후') ],
+  [ ev('공예캘리A','after','9:00','9:40','방과후') ],
+  [ ev('로봇과학A','after','9:00','9:40','방과후') ],
+  [ ev('배드민턴B','after','9:50','10:30','방과후') ],
+  [ ev('한자B','after','9:50','10:30','방과후') ],
+];
+const AFTER_SUMMARY = '월 창의과학B · 화 공예캘리A · 수 로봇과학A · 금 한자B 1:40~2:20 / 목 배드민턴B 2:30~3:10';
 const TERMS = [
   { name:'방과후 4기', from:new Date(2026,7,25), to:new Date(2026,9,31),
-    summary:'월 창의과학B · 화 공예캘리A · 수 로봇과학A · 금 한자B 1:40~2:20 / 목 배드민턴B 2:30~3:10',
-    days:[
-      [ ev('창의과학B','after','13:40','14:20','방과후') ], // 월
-      [ ev('공예캘리A','after','13:40','14:20','방과후') ], // 화
-      [ ev('로봇과학A','after','13:40','14:20','방과후') ], // 수
-      [ ev('배드민턴B','after','14:30','15:10','방과후') ], // 목
-      [ ev('한자B','after','13:40','14:20','방과후') ],     // 금
-    ] },
+    summary:AFTER_SUMMARY, days:AFTER_DAYS },
+  // 6기(1월) = 2026학년도 마지막 기수. 1/8까지는 기존 시간, 1/11부터는 방학 아침 시간. 2월은 운영 안 해요.
+  { name:'방과후 6기', from:new Date(2027,0,4), to:new Date(2027,0,8),
+    summary:AFTER_SUMMARY, days:AFTER_DAYS },
+  { name:'방과후 6기(겨울방학)', from:new Date(2027,0,11), to:new Date(2027,0,29),
+    summary:'화 공예캘리A · 수 로봇과학A 9:00~9:40 / 월 창의과학B · 목 배드민턴B · 금 한자B 9:50~10:30 · 1/29(금)이 마지막, 2월은 운영 안 해요',
+    days:AFTER_WIN_DAYS },
 ];
 
 const SEM_START = new Date(2026,7,25); // 8/25(화) 개학 (8/24까지 학교 방학)
@@ -474,7 +503,19 @@ const OVERRIDE = {
   '2026-10-05': {holiday:'개천절 대체공휴일'},
   '2026-10-09': {holiday:'한글날'},
   '2026-12-25': {holiday:'성탄절'},
+  '2026-12-31': {drop:['피아노','돌봄'], note:'피아노 방학 · 저녁 돌봄 없어요'},
   '2027-01-01': {holiday:'신정'},
+  '2027-01-08': {drop:['한자B'], note:'🎓 종업식·졸업식이에요 — 방과후는 휴강이에요'},
+  // 저녁 돌봄 없는 날: 1/11~1/15, 1/22
+  '2027-01-11': {drop:['돌봄'], note:'저녁 돌봄 없어요'},
+  '2027-01-12': {drop:['돌봄'], note:'저녁 돌봄 없어요'},
+  '2027-01-13': {drop:['돌봄'], note:'저녁 돌봄 없어요'},
+  '2027-01-14': {drop:['돌봄'], note:'저녁 돌봄 없어요'},
+  '2027-01-15': {drop:['돌봄'], note:'저녁 돌봄 없어요'},
+  '2027-01-22': {drop:['돌봄'], note:'저녁 돌봄 없어요'},
+  '2027-02-08': {holiday:'설 연휴'},
+  '2027-02-09': {holiday:'설 대체공휴일'},
+  '2027-03-01': {holiday:'삼일절'},
 };
 
 const DOW = ['일','월','화','수','목','금','토'];
@@ -541,7 +582,7 @@ function renderDay(){
   document.getElementById('dayWeekLabel').textContent =
     loc.vacWeek ? `여름방학 ${loc.vacWeek.label} · ${loc.vacWeek.sub}${gone}`
     : loc.past ? '여름방학'+gone
-    : loc.type==='day' ? '2학기 정규 시간표' : '';
+    : loc.sched ? loc.sched.label+' 시간표' : '';
   document.getElementById('goToday').disabled = sameDay(d, NOW());
 
   const body = document.getElementById('dayBody');
@@ -566,6 +607,10 @@ function renderDay(){
   }
 
   const events = [...loc.events].sort((a,b)=>a.s-b.s);
+  if(!events.length){
+    body.innerHTML = msg('📝','아직 일정이 없어요', loc.note || '시간표가 나오면 채워 넣을게요.');
+    return;
+  }
   // 다음 일정 찾기 (오늘일 때만)
   let nextIdx = -1;
   if(isToday){
@@ -639,9 +684,11 @@ function renderWeek(){
 
   document.getElementById('weekTitle').textContent =
     (weekStart.getMonth()+1)+'/'+weekStart.getDate()+'(월) ~ '+(fri.getMonth()+1)+'/'+fri.getDate()+'(금)';
+  const labs = [];
+  locs.forEach(l => { if(l.sched && !labs.includes(l.sched.label)) labs.push(l.sched.label); });
   document.getElementById('weekSub').textContent =
     (sameDay(weekStart, mondayOf(today)) ? '이번 주 · ' : '') +
-    (hasNow ? '2학기 정규 시간표'
+    (hasNow ? labs.join(' → ')+' 시간표'
       : hasPast ? '여름방학 시간표' + (ymd(fri) < ymd(today) ? ' (지난 기록)' : '')
       : '시간표가 없는 주');
   document.getElementById('goThisWeek').disabled = sameDay(weekStart, mondayOf(today));
@@ -775,7 +822,9 @@ $('goThisWeek').onclick=()=>{ weekStart=mondayOf(NOW()); renderWeek(); };
   if(ymd(n) < ymd(SEM_START))
     extra=' · 개학 D-'+Math.ceil((SEM_START-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);
   else if(loc.type==='holiday') extra=' · '+loc.name+' 🎉';
-  else if(loc.type==='day') extra=' · 2학기';
+  else if(loc.sched) extra=' · '+loc.sched.label;
+  const scNow = scheduleFor(n);
+  if(scNow) $('headRange').textContent = scNow.head;
   $('headToday').textContent='오늘 '+(n.getMonth()+1)+'/'+n.getDate()+' ('+DOW[n.getDay()]+')'+extra;
 })();
 
