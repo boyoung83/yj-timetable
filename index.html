@@ -332,11 +332,16 @@ const WEEK_SEM = [
 const SCHOOL_NOTE = '🏫 학교: 월·화·수·금 5교시(~1:30) / 목 6교시(~2:20)';
 const CARE_NOTE   = '🧡 돌봄: 월·수 6:00~7:00 / 금 6:00~8:00 / 화 5:30~7:30 / 목 5:30~7:00';
 
+// ---------- 1월부터 바뀌는 것 ----------
+// 금요일 저녁 돌봄이 6:00~8:00 → 6:00~7:00
+const WEEK_JAN = WEEK_SEM.map((day,i) => day.map(e => i===4 && e.n==='돌봄' ? ev('돌봄','care','18:00','19:00') : e));
+const CARE_JAN = '🧡 돌봄: 월·수·금 6:00~7:00 / 화 5:30~7:30 / 목 5:30~7:00';
+
 // ---------- 겨울방학 시간표 ----------
 // 1/8(금) 종업식 다음 날부터. 학교만 빠지고 학원·저녁 돌봄은 학기 중 시간 그대로예요.
 // (방과후는 아래 TERMS 에서 아침 시간으로 붙고, 돌봄 없는 날은 OVERRIDE 에 있어요)
 const WIN_START = new Date(2027,0,9);
-const WEEK_WIN = WEEK_SEM.map(day => day.filter(e => e.n!=='학교'));
+const WEEK_WIN = WEEK_JAN.map(day => day.filter(e => e.n!=='학교'));
 
 // from(그날 포함)부터 다음 시간표가 시작될 때까지 적용.
 // 시간표가 또 바뀌면 {from, label, week, notes} 한 벌을 아래에 추가하면 돼요.
@@ -347,11 +352,13 @@ const SCHEDULES = [
       '📖 리드인: 월·화·금 2:30~3:30',
       '📘 수학: 수 2:30~3:30 / 화·목 3:30~4:30 · 🏊 수영: 화 7:30~9:10',
       CARE_NOTE ] },
+  { from:new Date(2027,0,4), label:'2학기', head:'4학년 2학기 · 매주 반복', week:WEEK_JAN,
+    get notes(){ return SCHEDULES[0].notes.map(n => n===CARE_NOTE ? CARE_JAN : n); } },
   { from:WIN_START, label:'겨울방학', head:'4학년 겨울방학 · 매주 반복', week:WEEK_WIN, notes:[
       '🥋 태권도: 월·수·목 저녁 7:00~7:50 · 🔤 영어학원: 월·수·금 3:40~5:50',
       '📖 리드인: 월·화·금 2:30~3:30 · 🎹 피아노: 화·목 4:30~5:30',
       '📘 수학: 수 2:30~3:30 / 화·목 3:30~4:30 · 🏊 수영: 화 7:30~9:10',
-      CARE_NOTE + ' (2월은 예상)' ] },
+      CARE_JAN + ' (2월은 예상)' ] },
   // 새 학년 시간표가 나오면 여기 week 를 채우면 돼요.
   { from:new Date(2027,2,1), label:'새 학년', head:'새 학년', week:[[],[],[],[],[]], notes:[
       '📝 새 학년 시간표는 아직 없어요' ] },
