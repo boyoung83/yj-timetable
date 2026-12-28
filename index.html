@@ -286,6 +286,7 @@ const C = {
   piano: {bg:'#8CCB74', fg:'#2C5E20'},
   eng:   {bg:'#C8EDC0', fg:'#2F7A38'},
   care:  {bg:'#F08A3C', fg:'#FFFFFF'},
+  art:   {bg:'#FBD3DF', fg:'#A83A62'},
   swim:  {bg:'#CFE7F8', fg:'#1F7FB5'},
 };
 // n:이름, c:분류, s~e:시간, d:작은 설명(선택)
@@ -341,7 +342,11 @@ const CARE_JAN = '🧡 돌봄: 월·수·금 6:00~7:00 / 화 5:30~7:30 / 목 5:3
 // 1/8(금) 종업식 다음 날부터. 학교만 빠지고 학원·저녁 돌봄은 학기 중 시간 그대로예요.
 // (방과후는 아래 TERMS 에서 아침 시간으로 붙고, 돌봄 없는 날은 OVERRIDE 에 있어요)
 const WIN_START = new Date(2027,0,9);
-const WEEK_WIN = WEEK_JAN.map(day => day.filter(e => e.n!=='학교'));
+// 1/11부터 리드인은 월·금만, 화·목은 아트조이 미술 2:20~3:20.
+const WEEK_WIN = WEEK_JAN.map((day,i) => i%2 ? [
+  ...day.filter(e => e.n!=='학교' && e.n!=='리드인'),
+  ev('아트조이 미술','art','14:20','15:20'),
+] : day.filter(e => e.n!=='학교'));
 
 // from(그날 포함)부터 다음 시간표가 시작될 때까지 적용.
 // 시간표가 또 바뀌면 {from, label, week, notes} 한 벌을 아래에 추가하면 돼요.
@@ -356,7 +361,7 @@ const SCHEDULES = [
     get notes(){ return SCHEDULES[0].notes.map(n => n===CARE_NOTE ? CARE_JAN : n); } },
   { from:WIN_START, label:'겨울방학', head:'4학년 겨울방학 · 매주 반복', week:WEEK_WIN, notes:[
       '🥋 태권도: 월·수·목 저녁 7:00~7:50 · 🔤 영어학원: 월·수·금 3:40~5:50',
-      '📖 리드인: 월·화·금 2:30~3:30 · 🎹 피아노: 화·목 4:30~5:30',
+      '📖 리드인: 월·금 2:30~3:30 · 🎨 아트조이 미술: 화·목 2:20~3:20 · 🎹 피아노: 화·목 4:30~5:30',
       '📘 수학: 수 2:30~3:30 / 화·목 3:30~4:30 · 🏊 수영: 화 7:30~9:10',
       CARE_JAN + ' (2월은 예상)' ] },
   // 새 학년 시간표가 나오면 여기 week 를 채우면 돼요.
