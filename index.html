@@ -536,6 +536,16 @@ const mondayOf = d => {
 };
 
 // 날짜 → {type:'day'|'weekend'|'holiday'|'before', ...}
+// ---------- 정해진 날짜에만 있는 특강 ----------
+const SPECIALS = [
+  { ev:ev('체조 특강','spec','11:00','11:50'),
+    dates:['2027-01-12','2027-01-14','2027-01-19','2027-01-21','2027-02-02','2027-02-04','2027-02-11'],
+    summary:'🤸 익스트림 체조 특강 11:00~11:50 (튼튼아이태권도장 · 편한 복장): 1/12·14·19·21, 2/2·4·11 — 총 7회' },
+  { ev:ev('첼로 특강','spec','12:00','12:50'),
+    dates:['2027-01-12','2027-01-19','2027-01-26','2027-02-02','2027-02-16'],
+    summary:'🎻 첼로 특강 12:00~12:50 (악기 무료대여): 1/12·19·26, 2/2·16 — 총 5회' },
+];
+
 function locate(d){
   const o = OVERRIDE[key(d)];
   const dow = d.getDay();
@@ -561,6 +571,7 @@ function locate(d){
   for(const t of TERMS){
     if(ymd(d)>=ymd(t.from) && ymd(d)<=ymd(t.to)) events = [...events, ...(t.days[dow-1]||[])];
   }
+  events = [...events, ...SPECIALS.filter(x => x.dates.includes(key(d))).map(x => x.ev)];
   if(o){
     if(o.events) events = o.events;
     else {
@@ -784,6 +795,11 @@ function renderWeek(){
       return ymd(d)>=ymd(t.from) && ymd(d)<=ymd(t.to);
     });
     if(on) notes.push(`🎒 ${t.name} (${t.from.getMonth()+1}/${t.from.getDate()}~${t.to.getMonth()+1}/${t.to.getDate()}): ${t.summary}`);
+  });
+
+  // 이 주에 있는 특강
+  SPECIALS.forEach(x => {
+    if([0,1,2,3,4].some(i => x.dates.includes(key(addDays(weekStart,i))))) notes.push(x.summary);
   });
 
   // 이 주에 실제로 쓰인 시간표의 안내문만 (주 중간에 바뀌면 둘 다 라벨과 함께)
