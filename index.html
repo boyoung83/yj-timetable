@@ -175,6 +175,9 @@ main{padding:18px 16px 0; max-width:560px; margin:0 auto}
 .note{font-size:11.5px; color:var(--sub); margin:10px 4px 0; line-height:1.7}
 footer{text-align:center; font-size:11px; color:#A9B9C8; margin-top:26px}
 .hidden{display:none}
+.sp{display:inline-block; border-radius:99px; background:#E5484D; color:#fff; font-weight:700; line-height:1}
+.blk .sp{font-size:7.5px; padding:2px 5px; margin-top:1px}
+.card .sp{font-size:10px; padding:3px 7px; margin-left:6px; vertical-align:2px}
 </style>
 </head>
 <body>
@@ -288,6 +291,8 @@ const C = {
   eng:   {bg:'#C8EDC0', fg:'#2F7A38'},
   care:  {bg:'#F08A3C', fg:'#FFFFFF'},
   art:   {bg:'#FBD3DF', fg:'#A83A62'},
+  gym:   {bg:'#86D9D1', fg:'#0B4F4A'},
+  cello: {bg:'#D8C9F7', fg:'#54379B'},
   swim:  {bg:'#CFE7F8', fg:'#1F7FB5'},
 };
 // n:이름, c:분류, s~e:시간, d:작은 설명(선택)
@@ -553,10 +558,10 @@ const SPECIALS = [
     dates:['2027-01-11','2027-01-13','2027-01-15','2027-01-18','2027-01-20','2027-01-22','2027-01-29',
            '2027-02-01','2027-02-03','2027-02-05','2027-02-10','2027-02-12'],
     summary:'🪢 줄넘기 특강 11:00~11:50 (튼튼아이태권도장 · 편한 복장): 1/11·13·15·18·20·22·29, 2/1·3·5·10·12 — 총 12회' },
-  { ev:ev('체조 특강','spec','11:00','11:50'),
+  { ev:ev('체조 특강','gym','11:00','11:50'),
     dates:['2027-01-12','2027-01-14','2027-01-19','2027-01-21','2027-02-02','2027-02-04','2027-02-11'],
     summary:'🤸 익스트림 체조 특강 11:00~11:50 (튼튼아이태권도장 · 편한 복장): 1/12·14·19·21, 2/2·4·11 — 총 7회' },
-  { ev:ev('첼로 특강','spec','12:00','12:50'),
+  { ev:ev('첼로 특강','cello','12:00','12:50'),
     dates:['2027-01-12','2027-01-19','2027-01-26','2027-02-02','2027-02-16'],
     summary:'🎻 첼로 특강 12:00~12:50 (악기 무료대여): 1/12·19·26, 2/2·16 — 총 5회' },
 ];
@@ -670,7 +675,7 @@ function renderDay(){
       <div class="card">
         <div class="chip" style="background:${col.bg};color:${col.fg};${bd}">${e.n.replace(' 특강','').slice(0,4)}</div>
         <div class="info">
-          <div class="name">${e.n}${e.d?`<span class="tag">${e.d}</span>`:''}</div>
+          <div class="name">${e.n.replace(' 특강','')}${/ 특강$/.test(e.n)?'<span class="sp">특강</span>':''}${e.d?`<span class="tag">${e.d}</span>`:''}</div>
           <div class="time">${fmt(e.s)} ~ ${fmt(e.e)}</div>
           ${bar}
         </div>
@@ -787,6 +792,7 @@ function renderWeek(){
           <div class="bn" style="font-size:${fs}px">${nm}</div>
           ${e.d&&h>=40?`<div class="bt">${e.d}</div>`:''}
           ${short&&laneCls?'':`<div class="bt">${fmt(e.s)}~${fmt(e.e)}</div>`}
+          ${nm!==e.n?'<div class="sp">특강</div>':''}
         </div>`;
       });
     }
