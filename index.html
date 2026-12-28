@@ -157,6 +157,7 @@ main{padding:18px 16px 0; max-width:560px; margin:0 auto}
   white-space:nowrap; overflow:hidden; text-overflow:clip}
 .blk .bt{font-size:8.5px; opacity:.8; letter-spacing:-.3px; font-variant-numeric:tabular-nums}
 .blk.clip{border-radius:0 0 7px 7px; border-top:2px dashed rgba(47,109,181,.35)}
+.blk.merged{z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
 .blk.lane0{right:50%}
 .blk.lane1{left:50%}
 .holcol{
@@ -346,7 +347,8 @@ const WIN_START = new Date(2027,0,9);
 const WEEK_WIN = WEEK_JAN.map((day,i) => i%2 ? [
   ...day.filter(e => e.n!=='학교' && e.n!=='리드인'),
   ev('아트조이 미술','art','14:20','15:20'),
-] : day.filter(e => e.n!=='학교'));
+] : day.filter(e => e.n!=='학교'))
+  .map(day => [...day, ev('점심시간','lunch','13:00','14:00')]); // 주간표에선 옆 칸과 합쳐서 한 칸으로
 
 // from(그날 포함)부터 다음 시간표가 시작될 때까지 적용.
 // 시간표가 또 바뀌면 {from, label, week, notes} 한 벌을 아래에 추가하면 돼요.
@@ -363,6 +365,7 @@ const SCHEDULES = [
       '🥋 태권도: 월·수·목 저녁 7:00~7:50 · 🔤 영어학원: 월·수·금 3:40~5:50',
       '📖 리드인: 월·금 2:30~3:30 · 🎨 아트조이 미술: 화·목 2:20~3:20 · 🎹 피아노: 화·목 4:30~5:30',
       '📘 수학: 수 2:30~3:30 / 화·목 3:30~4:30 · 🏊 수영: 화 7:30~9:10',
+      '🍚 점심시간: 매일 1:00~2:00',
       CARE_JAN + ' (2월은 예상)' ] },
   // 새 학년 시간표가 나오면 여기 week 를 채우면 돼요.
   { from:new Date(2027,2,1), label:'새 학년', head:'새 학년', week:[[],[],[],[],[]], notes:[
@@ -761,6 +764,13 @@ function renderWeek(){
       if(loc.note) notes.push(`📌 ${dLabel} ${loc.note}`);
       lanes(loc.events||[]).forEach(({e,lane})=>{
         if(e.e<=GSTART) return;
+        // 점심시간은 이어진 요일끼리 한 칸으로 합쳐요 (쉬는 날은 빼고)
+        const merge = !loc.past && e.n==='점심시간';
+        const lunchAt = j => !!locs[j] && locs[j].type==='day' && (locs[j].events||[]).some(x => x.n===e.n && x.s===e.s && x.e===e.e);
+        if(merge && lunchAt(i-1)) return;
+        let span = 1;
+        if(merge) while(lunchAt(i+span)) span++;
+        const wide = span>1 ? `right:calc(${1-span} * (100% + 3px));` : '';
         const col_ = C[e.c];
         const rawTop=(e.s-GSTART)*PXM;
         const top=Math.max(0,rawTop), h=Math.max(20,(e.e-GSTART)*PXM-top-2);
@@ -773,7 +783,7 @@ function renderWeek(){
         const half = laneCls!=='';
         const fs = half ? (nm.length<=3?9.5:nm.length<=4?8.6:7.8)
                         : (nm.length<=4?10.5:nm.length<=5?9.4:8.6);
-        col += `<div class="blk ${laneCls}${clip}" style="top:${top}px;height:${h}px;background:${col_.bg};color:${col_.fg};${bd}">
+        col += `<div class="blk ${laneCls}${clip}${merge?' merged':''}" style="${wide}top:${top}px;height:${h}px;background:${col_.bg};color:${col_.fg};${bd}">
           <div class="bn" style="font-size:${fs}px">${nm}</div>
           ${e.d&&h>=40?`<div class="bt">${e.d}</div>`:''}
           ${short&&laneCls?'':`<div class="bt">${fmt(e.s)}~${fmt(e.e)}</div>`}
