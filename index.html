@@ -619,6 +619,11 @@ let curDate = NOW();
 let weekStart = mondayOf(NOW());
 
 // ---------- 오늘 뷰 ----------
+// 1월부터 화요일 저녁은 돌봄 대신 엄마·아빠 (부모용 family.html 에서도 읽어요)
+function parentNote(d){
+  return d.getDay()===2 && ymd(d)>=ymd(new Date(2027,0,4)) && ymd(d)<ymd(new Date(2027,2,1))
+    ? '💕 저녁은 엄마·아빠가 일찍 퇴근해서 같이 있어요' : '';
+}
 function renderDay(){
   const d = curDate;
   const loc = locate(d);
@@ -693,9 +698,8 @@ function renderDay(){
   });
   html += '</div>';
   if(loc.note) html += `<div class="note">📌 ${loc.note}</div>`;
-  // 1월부터 화요일 저녁은 돌봄 대신 엄마·아빠
-  if(d.getDay()===2 && ymd(d)>=ymd(new Date(2027,0,4)) && ymd(d)<ymd(new Date(2027,2,1)))
-    html += '<div class="note">💕 저녁은 엄마·아빠가 일찍 퇴근해서 같이 있어요</div>';
+  const pn = parentNote(d);
+  if(pn) html += `<div class="note">${pn}</div>`;
   body.innerHTML = html;
 }
 
