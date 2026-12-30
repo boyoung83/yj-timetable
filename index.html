@@ -153,6 +153,7 @@ main{padding:18px 16px 0; max-width:560px; margin:0 auto}
   overflow:hidden; line-height:1.15; text-align:center;
   box-shadow:0 0 0 1.5px rgba(255,255,255,.9);
 }
+.blk .bn.long{white-space:normal!important; word-break:keep-all; line-height:1.15}
 .blk .bn{font-family:'Jua'; font-size:10.5px; letter-spacing:-.3px;
   white-space:nowrap; overflow:hidden; text-overflow:clip}
 .blk .bt{font-size:8.5px; opacity:.8; letter-spacing:-.3px; font-variant-numeric:tabular-nums}
@@ -290,6 +291,7 @@ const C = {
   piano: {bg:'#8CCB74', fg:'#2C5E20'},
   eng:   {bg:'#C8EDC0', fg:'#2F7A38'},
   care:  {bg:'#F08A3C', fg:'#FFFFFF'},
+  mom:   {bg:'#FFE3EC', fg:'#B3345F', bd:'#F29BB7'}, // 화요일 엄마 일찍퇴근
   art:   {bg:'#FBD3DF', fg:'#A83A62'},
   gym:   {bg:'#86D9D1', fg:'#0B4F4A'},
   cello: {bg:'#D8C9F7', fg:'#54379B'},
@@ -346,7 +348,8 @@ const WEEK_JAN = WEEK_SEM.map((day,i) => day
   .map(e => e.n!=='돌봄' ? e
     : i===4 ? ev('돌봄','care','18:00','19:00')
     : i===3 ? ev('돌봄','care','18:30','20:30') : e)
-  .concat(i===4 ? [ev('태권도','tkd','19:00','19:50')] : []));
+  .concat(i===4 ? [ev('태권도','tkd','19:00','19:50')]
+    : i===1 ? [ev('엄마 일찍퇴근','mom','17:30','19:30')] : [])); // 피아노 끝~수영 전
 const CARE_JAN = '🧡 돌봄: 월·수·금 6:00~7:00 / 목 6:30~8:30 · 화요일은 엄마·아빠 💕';
 
 // ---------- 겨울방학 시간표 ----------
@@ -804,7 +807,7 @@ function renderWeek(){
         const fs = half ? (nm.length<=3?9.5:nm.length<=4?8.6:7.8)
                         : (nm.length<=4?10.5:nm.length<=5?9.4:8.6);
         col += `<div class="blk ${laneCls}${clip}${merge?' merged':''}" style="${wide}top:${top}px;height:${h}px;background:${col_.bg};color:${col_.fg};${bd}">
-          <div class="bn" style="font-size:${fs}px">${nm}</div>
+          <div class="bn${e.c==="mom"?" long":""}" style="font-size:${fs}px">${nm}</div>
           ${e.d&&h>=40?`<div class="bt">${e.d}</div>`:''}
           ${short&&laneCls?'':`<div class="bt">${fmt(e.s)}~${fmt(e.e)}</div>`}
           ${nm!==e.n?'<div class="sp">특강</div>':''}
